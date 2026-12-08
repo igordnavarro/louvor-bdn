@@ -863,6 +863,9 @@ function applyShell(){ const wide=mqWide.matches, B=document.body;
   B.classList.toggle('wide', wide);
   B.classList.toggle('side-mini', wide && (prefs.sideMini!=null ? !!prefs.sideMini : innerWidth<1200));
   B.classList.toggle('ss-mini', wide && !!prefs.ssMini);
+  { const acts=$('#songActs'), ar=$('.song-head .artist-row'), fb=$('#favBtn'), yt=$('#ytTop'); // no celular favoritar e YouTube vão para a linha de ações
+    if(!wide && fb.parentElement!==acts){ acts.insertBefore(yt, acts.firstChild); acts.insertBefore(fb, acts.firstChild); }
+    else if(wide && fb.parentElement!==ar){ ar.appendChild(fb); ar.appendChild(yt); } }
   const ss=$('#ssBody'), tools=$('#tools'), mu=$('#metroUnit'), pu=$('#padUnit');
   if(wide){ if(mu.parentElement!==ss){ ss.appendChild(mu); ss.appendChild(pu); ss.appendChild(tools); } }
   else if(mu.parentElement===ss){ const inner=$('#dock .inner'); inner.appendChild(mu); inner.appendChild(pu); $('#plBar').after(tools); } }

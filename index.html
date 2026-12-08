@@ -651,10 +651,6 @@ body.song-open .sh-back{display:grid}
 }
 
 @media (max-width:560px){
-  .sacts{display:contents}
-  .sh-back{order:0}.sh-t{order:1}#stageBtn{order:2}
-  .sh-top .facts{order:3!important;flex-basis:calc(100% - 96px)!important;min-width:0}
-  #editBtn{order:4}#addPlBtn{order:5}
   .plb-t{flex-basis:100%}.plb-auto{flex-wrap:nowrap;flex:1}.plb-auto>span{display:none}
 }
 .facts .fact{white-space:nowrap;flex:none}
@@ -733,6 +729,34 @@ html.lite .hm-next{background:var(--surface)!important}
 .bv-prefs>summary::after{content:'▾';margin-left:auto;color:var(--muted)}
 .bv-prefs[open]>summary::after{content:'▴'}
 .bv-prefs .row:last-child{border-bottom:0}
+/* celular: linha 1 = voltar, início, nome e banda; linha 2 = ações; linha 3 = tom/BPM/pad */
+@media (max-width:899px){
+  .sh-top{display:flex!important;flex-wrap:wrap!important;align-items:center;gap:8px!important}
+  .sh-top>.sh-back{order:0;flex:none}
+  .sh-top>.sh-t{order:1;flex:1 1 0!important;min-width:0}
+  .sh-t h1{font-size:21px!important;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sh-t .artist-row{display:block}
+  .sh-t .artist{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sh-top>.spacer{display:none}
+  .sh-top>.sacts{order:2;flex:1 1 100%;display:flex!important;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:2px 16px}
+  .sh-top>.sacts::-webkit-scrollbar{display:none}
+  .sacts>*{flex:none}
+  .sacts .btn.sa,.sacts .favbtn,.sacts .yt-top{width:42px!important;height:42px!important;padding:0!important;justify-content:center;border-radius:12px;display:inline-flex;align-items:center}
+  .sacts .favbtn{border:1px solid var(--line);background:var(--surface);font-size:17px}
+  .sacts .btn.sa.full{width:auto!important;padding:0 14px!important;margin-left:auto;font-size:14.5px}
+  .sacts .lg2{display:none}
+  .sacts .btn.sa.full .lg2,.sacts .btn.sa.full span{display:inline}
+  .sh-top>.facts{order:3;flex:1 1 100%!important;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0}
+  .sh-top>.facts::-webkit-scrollbar{display:none}
+}
+@media (max-width:899px){
+  .sh-top>.sacts{overflow:visible;margin:0;padding:0}
+  .sacts .btn.sa,.sacts .favbtn,.sacts .yt-top{flex:1 1 0!important;width:auto!important;min-width:34px;max-width:52px}
+  .sacts .btn.sa.full{flex:0 0 auto!important;max-width:none;margin-left:4px}
+  .plbar .tg{white-space:nowrap}
+}
+@media (max-width:380px){ .sacts .btn.sa.full{padding:0 10px!important;font-size:13.5px} .plb-auto .tg{padding:0 7px;font-size:10.5px} }
+@media (max-width:360px){ .sh-top>.sacts{gap:4px} .sacts .btn.sa,.sacts .favbtn,.sacts .yt-top{min-width:30px} .sacts .btn.sa.full{padding:0 8px!important;font-size:13px;gap:5px} .sacts .btn.sa.full svg{width:15px;height:15px} }
 @media print{.top,.dock,.tools,.pager,.links{display:none!important}.sheet{box-shadow:none;border:0}}
 #splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 38%,#26272b,#0b0b0c 55%,#000);color:#e8eaed;transition:opacity .45s ease,visibility .45s}
 #splash img{border-radius:30px;box-shadow:0 18px 50px rgba(0,0,0,.6);animation:splashIn .7s ease both}
@@ -1105,8 +1129,8 @@ html.lite .hm-next{background:var(--surface)!important}
 <div class="toast" id="toast" role="status"></div>
 <div class="ytbox" id="ytBox"><div id="ytPlayer"></div><div class="ytbar"><span id="ytKey">Pad</span><button id="ytStop" aria-label="Parar pad">■</button></div></div>
 
-<script src="config.js?v=34"></script>
-<script src="songs.js?v=34"></script>
-<script src="app.js?v=34"></script>
+<script src="config.js?v=35"></script>
+<script src="songs.js?v=35"></script>
+<script src="app.js?v=35"></script>
 </body>
 </html>
