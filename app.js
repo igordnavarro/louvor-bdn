@@ -506,7 +506,7 @@ function renderBig(){ const el=$('#bigView'); if(!el) return; if(!cur || prefs.v
    ${v.pad?`<button class="bv-pad" id="bvPad" ${padRoot()?'':'disabled'}></button>`:''}
    ${!v.metro&&!v.pad?'<div class="empty">Nada para mostrar. Toque em <b>Visão</b> e escolha o que aparece.</div>':''}
    ${(p||n)?`<div class="bv-nav">${p?'<button class="bv-nb" id="bvPrev"><small>‹ Anterior</small><b></b></button>':'<span></span>'}${n?`<button class="bv-nb nx" id="bvNext"><small>Próxima ›</small><b></b><em>${esc(nInfo(n))}</em></button>`:'<span></span>'}</div>`:''}
-   <div class="bv-hint">Espaço: liga/desliga o metrônomo · ← → troca de música</div>`;
+   <div class="bv-hint">Espaço: liga/desliga o metrônomo · → ou ↑ passa a música · ← ou ↓ volta</div>`;
   el.querySelector('.bv-a').textContent=[k?'Tom '+keyName(k.r,k.minor):'', capoOf(cur)?'capo '+capoOf(cur):''].filter(Boolean).join(' · ');
   if(plCtx) el.querySelector('.bv-pos').textContent=`${plCtx.pl.name} · música ${plCtx.idx+1} de ${plCtx.pl.items.length}`;
   if(p) el.querySelector('#bvPrev b').textContent=p.title; if(n) el.querySelector('#bvNext b').textContent=n.title;
@@ -523,9 +523,17 @@ $('#vwPresets').onclick=e=>{ const b=e.target.closest('button[data-p]'); if(!b) 
 $('#vwTxt').onclick=e=>{ const b=e.target.closest('button[data-v]'); if(b) setView2({...prefs.view, txt:b.dataset.v}); };
 $('#vwMetro').onchange=e=>setView2({...prefs.view, metro:e.target.checked});
 $('#vwPad').onchange=e=>setView2({...prefs.view, pad:e.target.checked});
-document.addEventListener('keydown',e=>{ if(!cur || prefs.view.txt!=='off' || document.body.classList.contains('modal') || e.ctrlKey||e.metaKey||e.altKey) return;
+/* setas do teclado: numa playlist → e ↑ passam a música, ← e ↓ voltam (também na tela cheia).
+   Fora de playlist, na tela "só metrônomo", → e ← trocam de música. */
+document.addEventListener('keydown',e=>{ if(!cur || e.ctrlKey||e.metaKey||e.altKey||e.shiftKey) return;
+  const dir={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key]; if(!dir) return;
   const t=e.target; if(t && (/^(input|textarea|select)$/i.test(t.tagName) || t.isContentEditable)) return;
-  if(e.key==='ArrowRight' && songNav.n){ e.preventDefault(); songNav.go(songNav.n,1); } else if(e.key==='ArrowLeft' && songNav.p){ e.preventDefault(); songNav.go(songNav.p,-1); } });
+  const stage=$('#stage').classList.contains('open');
+  if(!stage && document.body.classList.contains('modal')) return;
+  if(!plCtx && !(prefs.view.txt==='off' && (e.key==='ArrowRight'||e.key==='ArrowLeft'))) return;
+  e.preventDefault(); e.stopImmediatePropagation(); if(e.repeat) return;
+  if(stage && plCtx){ const b=$(dir>0?'#stageNext':'#stagePrev'); if(!b.disabled) b.click(); else toast(dir>0?'Esta é a última música da playlist':'Esta é a primeira música da playlist'); return; }
+  const x=dir>0?songNav.n:songNav.p; if(x) songNav.go(x,dir); else toast(dir>0?'Esta é a última música'+(plCtx?' da playlist':''):'Esta é a primeira música'+(plCtx?' da playlist':'')); }, true);
 applyView();
 /* desempenho */
 function applyPerf(){ document.documentElement.classList.toggle('lite', isLite()); $$('#perfSeg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===(prefs.perf||'auto')));
