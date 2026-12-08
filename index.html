@@ -628,7 +628,7 @@ body.song-open .sh-back{display:grid}
 .song-head .artist-row{flex-wrap:nowrap}
 .song-head .artist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .stage-t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (min-width:900px) and (max-width:1439px){ .sh-top{flex-wrap:wrap!important} .sh-top .facts{order:9;flex-basis:100%} .sh-t{flex:1 1 auto!important;min-width:0} }
+@media (min-width:900px) and (max-width:1799px){ .sh-top{flex-wrap:wrap!important} .sh-top .facts{order:9;flex-basis:100%} .sh-t{flex:1 1 auto!important;min-width:0} }
 @media (min-width:900px){
   .plbar{flex-wrap:nowrap!important;gap:12px;margin:10px 0}
   .plb-t{flex:1 1 auto!important;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.plb-t small{display:inline!important}
@@ -716,6 +716,16 @@ html.lite .top,html.lite .dock,html.lite .stage-bar{background:var(--bg)!importa
 html.lite .hm-next{background:var(--surface)!important}
 .panel .card,.panel h3,.panel h4,.panel .row .l,.sidenav,.sn-logo,.sn-t,.sn-mt b,.sethd,.ed-head h3{color:var(--text)}
 .panel .row .l small,.panel .src,.sn-t small{color:var(--muted)}
+.stage,.stage .sbtn,.stage .icon-btn,.stage-t b,#stagePrev,.icon-btn,.btn,.sbtn{color:var(--text)}
+.btn.primary,.cbtn:not(#stagePrev){color:var(--accent-ink)}
+.stage-tools .sbtn{color:var(--text);opacity:1}
+.stage-tools .sbtn:disabled{opacity:.45}
+#stagePrev{border:1px solid var(--line)}
+.cbtn:disabled{opacity:.5}
+.btn.sa{white-space:nowrap}
+.song-head .artist-row>*{flex:none}
+.song-head .artist-row .artist{flex:0 1 auto}
+@media (min-width:900px) and (max-width:1299px){ .sacts .lg2{display:none} .btn.sa:not(.full){width:40px;padding:0;justify-content:center} }
 @media print{.top,.dock,.tools,.pager,.links{display:none!important}.sheet{box-shadow:none;border:0}}
 #splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 38%,#26272b,#0b0b0c 55%,#000);color:#e8eaed;transition:opacity .45s ease,visibility .45s}
 #splash img{border-radius:30px;box-shadow:0 18px 50px rgba(0,0,0,.6);animation:splashIn .7s ease both}
@@ -876,11 +886,13 @@ html.lite .hm-next{background:var(--surface)!important}
     <div class="row"><div class="l">BPM<small id="bpmSrc"></small></div>
       <div class="bpm-big"><button class="mini" data-bpm="-5">−5</button><input id="bpmInput" type="number" inputmode="numeric" min="30" max="260"><button class="mini" data-bpm="5">+5</button></div></div>
     <div class="row"><div class="l">Toque no ritmo<small>Toque 4× ou mais no tempo da música</small></div><button class="btn" id="tapBtn">Tap</button></div>
+    <div id="metroPrefsHome"><div id="metroPrefs">
     <div class="row"><div class="l">Compasso</div><div class="seg" id="sigSeg"><button data-v="4">4/4</button><button data-v="3">3/4</button><button data-v="6">6/8</button><button data-v="2">2/4</button></div></div>
     <div class="row"><div class="l">Subdivisão</div><div class="seg" id="subSeg"><button data-v="1">♩</button><button data-v="2">♪♪</button></div></div>
     <div class="row snd-row"><div class="l">Som<small>Toque para ouvir</small></div><div class="seg wrap" id="sndSeg"><button data-v="soft">Suave</button><button data-v="low">Grave</button><button data-v="block">Bloco</button><button data-v="cowbell">Cowbell</button><button data-v="click">Click</button><button data-v="beep">Bip agudo</button><button data-v="beep2">Beep</button><button data-v="google">Google</button></div></div>
     <div class="row"><div class="l">Acentuar o 1º tempo<small>Desligado = todas as batidas com o mesmo som</small></div><div class="seg" id="accSeg"><button data-v="1">Sim</button><button data-v="0">Não</button></div></div>
     <div class="row"><div class="l">Volume</div><input type="range" id="metroVol" min="0" max="1" step="0.01"></div>
+    </div></div>
     <div class="close-row"><button class="btn primary" data-close>Pronto</button></div>
   </div>
 </div>
@@ -911,6 +923,9 @@ html.lite .hm-next{background:var(--surface)!important}
     <h4 class="sethd">Aparência</h4>
     <div class="row"><div class="l">Tema<small>Automático segue o tema do aparelho</small></div><div class="seg" id="themeSeg"><button data-v="auto">Automático</button><button data-v="light">☀ Claro</button><button data-v="dark">☾ Escuro</button></div></div>
     <div class="row"><div class="l">Desempenho<small id="perfInfo"></small><small>Leve: sem animações e efeitos, áudio com mais folga. Ideal para computador fraco (ex.: Celeron).</small></div><div class="seg" id="perfSeg"><button data-v="auto">Automático</button><button data-v="lite">Leve</button><button data-v="normal">Normal</button></div></div>
+    <h4 class="sethd">Metrônomo</h4>
+    <p class="src" style="margin:-4px 0 6px">Vale para todas as músicas. O BPM de cada música fica na própria música.</p>
+    <div id="setMetroSlot"></div>
     <div class="row"><div class="l">Usuário e conta Google<small>Trocar de usuário, sincronizar, backup</small></div><button class="btn" id="setProf">Abrir</button></div>
     <h4 class="sethd">Pads por tom</h4>
     <p class="src" style="margin-top:-4px">Escolha o timbre de pad para cada tom do pad (o tom mostrado em “Pad” na música). Vale para todas as músicas daquele tom e fica salvo no seu usuário. Se você escolher outro timbre dentro de uma música, o da música vale primeiro. ▶ ouve uma amostra.</p>
@@ -1083,8 +1098,8 @@ html.lite .hm-next{background:var(--surface)!important}
 <div class="toast" id="toast" role="status"></div>
 <div class="ytbox" id="ytBox"><div id="ytPlayer"></div><div class="ytbar"><span id="ytKey">Pad</span><button id="ytStop" aria-label="Parar pad">■</button></div></div>
 
-<script src="config.js?v=31"></script>
-<script src="songs.js?v=31"></script>
-<script src="app.js?v=31"></script>
+<script src="config.js?v=33"></script>
+<script src="songs.js?v=33"></script>
+<script src="app.js?v=33"></script>
 </body>
 </html>

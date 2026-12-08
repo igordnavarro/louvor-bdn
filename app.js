@@ -1554,7 +1554,7 @@ function padOptionsHTML(r, minor, val, first){ const fams=Object.keys(PAD_FAMS).
   padFiles.filter(f=>f.root!=null).map(f=>({f,d:normSemi(r-f.root)})).sort((a,b)=>Math.abs(a.d)-Math.abs(b.d)||(a.f.minor!==minor)-(b.f.minor!==minor)).forEach(({f,d})=>{
     h+=`<option value="id:${esc(f.id)}" ${val==='id:'+f.id?'selected':''}>${esc(f.name)}${d?` (ajustado ${d>0?'+':''}${d})`:''}</option>`; });
   return h+'</optgroup>'; }
-function openSettings(){ renderSettings(); openPanel('#setPanel'); }
+function openSettings(){ renderSettings(); $('#setMetroSlot').appendChild($('#metroPrefs')); openPanel('#setPanel'); }
 function renderSettings(){ const cfg=padCfg();
   $('#setFam').innerHTML='<option value="">Automático (o mais parecido com o tom)</option>'+Object.keys(PAD_FAMS).filter(fm=>padFiles.some(f=>f.fam===fm)).map(fm=>`<option value="fam:${fm}" ${cfg.fam==='fam:'+fm?'selected':''}>${PAD_FAMS[fm]} (${padFiles.filter(f=>f.fam===fm).length} tons)</option>`).join('');
   const L=$('#setKeys'); L.innerHTML='';
@@ -1617,7 +1617,7 @@ $('#myYtImport').onclick=async()=>{ const u=$('#myYtPl').value.trim(); const m=/
 function openPanel(id){ $(id).classList.add('open'); document.body.classList.add('modal'); }
 function closePanels(){ $$('.panel.open').forEach(p=>p.classList.remove('open')); document.body.classList.remove('modal'); }
 $$('.panel').forEach(p=>p.addEventListener('click',e=>{ if(e.target===p || e.target.closest('[data-close]')) closePanels(); }));
-$('#metroMore').onclick=()=>{ updateBpm(false); openPanel('#metroPanel'); };
+$('#metroMore').onclick=()=>{ updateBpm(false); $('#metroPrefsHome').appendChild($('#metroPrefs')); openPanel('#metroPanel'); };
 $('#padMore').onclick=()=>openPanel('#padPanel');
 /* barra de espaço = liga/desliga o metrônomo (computador), em qualquer tela — menos quando está digitando */
 const typing = el => !!el && (el.isContentEditable || /^(textarea)$/i.test(el.tagName) || (/^input$/i.test(el.tagName) && !/^(checkbox|radio|button|range|submit)$/i.test(el.type)));
