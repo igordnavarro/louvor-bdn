@@ -1,7 +1,7 @@
 // Cache simples para funcionar offline (ex.: igreja sem internet)
-const CACHE = 'worship-church-v33';
+const CACHE = 'worship-church-v34';
 const PADS = 'worship-church-pads';   // pads ficam guardados à parte (baixados ao tocar ou em Configurações)
-const FILES = ['./', 'index.html', 'config.js?v=33', 'songs.js?v=33', 'app.js?v=33', 'manifest.webmanifest', 'icon.svg?v=2', 'icon-32.png?v=2', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png?v=2'];
+const FILES = ['./', 'index.html', 'config.js?v=34', 'songs.js?v=34', 'app.js?v=34', 'manifest.webmanifest', 'icon.svg?v=2', 'icon-32.png?v=2', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png?v=2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== PADS).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
