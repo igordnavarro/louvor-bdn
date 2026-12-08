@@ -666,6 +666,53 @@ body.song-open .sh-back{display:grid}
 @media (max-width:700px){ .stage-ctl .cbtn.sp{flex-direction:column!important;gap:1px!important} #stagePad::after,#stageMetro::after{font-size:8.5px;font-weight:800;letter-spacing:.4px} #stagePad::after{content:"PAD"} #stageMetro::after{content:"METRÔ"} }
 @media (max-width:560px){ #songHome{order:0} }
 .sh-top #songHome+.sh-t,.sh-top #songBack+#songHome{margin-left:-4px}
+
+/* ===== visão (o que aparece) e modo leve ===== */
+.v-letra .cifra .chl,.v-letra .cifra .sec .rest{display:none}
+.v-off .sheet,.v-off #capoInfo,.v-off #fitInfo,.v-off .pager,.v-off #suggest,.v-off #plBar,.v-off #sNote,.v-off .sh-top .facts,.v-off #links{display:none!important}
+@media (max-width:899px){ .v-off #tools,.v-off #editBtn,.v-off #addPlBtn,.v-off #stageBtn,.v-off .favbtn,.v-off .yt-top{display:none!important} .v-off .sh-t{flex:1 1 0;min-width:0} .bv-ctl{flex-wrap:nowrap;width:100%} .bv-play{flex:1;justify-content:center;padding:0 16px;font-size:18px} .bv-tap{padding:0 18px} .bv-step{width:56px;height:56px} }
+.v-nometro #metroUnit,.v-nopad #padUnit{display:none!important}
+.v-off #metroUnit,.v-off #padUnit,.v-off .dock{display:none!important}
+.v-off.song-open #song{padding-bottom:24px}
+.vw-presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.vw-presets button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.vw-presets button small{color:var(--muted);font-size:12px}
+.vw-presets button[aria-pressed=true]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.vwchk{width:24px;height:24px;accent-color:var(--accent)}
+.bigview:empty{display:none}
+.bigview{display:flex;flex-direction:column;gap:14px;margin:12px 0}
+.bv-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.bv-t{display:block;font-size:22px}.bv-a{color:var(--muted)}
+.bv-pos{font-family:var(--mono);color:var(--accent);font-weight:700}
+.bv-metro{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:18px;transition:background .06s}
+.bv-metro.hit{background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+.bv-metro.hit.acc{background:color-mix(in srgb,var(--accent) 34%,var(--surface))}
+.bv-lights{display:flex;gap:clamp(8px,2vw,18px);justify-content:center;flex-wrap:wrap}
+.bv-lights i{width:clamp(48px,11vw,110px);height:clamp(48px,11vw,110px);border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:var(--mono);font-weight:800;font-size:clamp(18px,3.5vw,34px);
+  background:var(--surface-2);color:var(--muted);border:3px solid var(--line)}
+.bv-lights i.first{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.bv-lights i.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);transform:scale(1.06)}
+.bv-lights i.first.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.bv-row{display:flex;align-items:center;gap:clamp(12px,4vw,40px)}
+.bv-step{width:64px;height:64px;border-radius:16px;border:1px solid var(--line);background:var(--surface-2);font-size:30px;font-weight:700;color:var(--text)}
+.bv-bpm{text-align:center;line-height:1}.bv-bpm b{font-family:var(--mono);font-size:clamp(64px,13vw,140px);letter-spacing:-2px}.bv-bpm small{display:block;color:var(--muted);margin-top:6px;font-size:14px;letter-spacing:.5px}
+.bv-ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.bv-play,.bv-pad{height:72px;padding:0 28px;border-radius:18px;border:0;background:var(--accent);color:var(--accent-ink);display:inline-flex;align-items:center;gap:12px;font-size:20px;font-weight:800}
+.bv-play.on,.bv-pad.on{background:var(--text);color:var(--bg)}
+.bv-pad{align-self:stretch;justify-content:center}.bv-pad b{font-family:var(--mono)}
+.bv-pad:disabled{opacity:.5}
+.bv-tap{height:72px;padding:0 24px;font-size:18px;border-radius:18px}
+.bv-nav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bv-nb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--surface);min-width:0}
+.bv-nb.nx{align-items:flex-end;text-align:right;border-color:color-mix(in srgb,var(--accent) 50%,var(--line))}
+.bv-nb small{color:var(--muted);font-weight:600}.bv-nb b{font-size:17px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bv-nb em{font-style:normal;color:var(--accent);font-family:var(--mono);font-size:13px}
+.bv-hint{color:var(--muted);font-size:12.5px;text-align:center}
+@media (hover:none){ .bv-hint{display:none} }
+
+/* modo leve: sem animações, sombras e desfoque (computador fraco) */
+html.lite *,html.lite *::before,html.lite *::after{transition:none!important;animation:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;text-shadow:none!important}
+html.lite .top,html.lite .dock,html.lite .stage-bar{background:var(--bg)!important}
+html.lite .hm-next{background:var(--surface)!important}
 @media print{.top,.dock,.tools,.pager,.links{display:none!important}.sheet{box-shadow:none;border:0}}
 #splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 38%,#26272b,#0b0b0c 55%,#000);color:#e8eaed;transition:opacity .45s ease,visibility .45s}
 #splash img{border-radius:30px;box-shadow:0 18px 50px rgba(0,0,0,.6);animation:splashIn .7s ease both}
@@ -750,6 +797,7 @@ body.song-open .sh-back{display:grid}
       <div class="facts" id="facts"></div>
       <div class="spacer"></div>
       <div class="sacts" id="songActs">
+        <button class="btn sa" id="viewBtn" title="Escolher o que aparece na tela"><svg class="nico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span class="lg2 vlab">Visão</span></button>
         <button class="btn sa" id="editBtn" title="Editar letra, tom, BPM…"><svg class="nico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="lg2">Editar</span></button>
         <button class="btn sa" id="addPlBtn" title="Adicionar a uma playlist"><svg class="nico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="lg2">Playlist</span></button>
         <button class="btn primary sa full" id="stageBtn" title="Mostrar a cifra na tela toda (tecla F)"><svg class="nico" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Tela cheia</span></button>
@@ -786,6 +834,7 @@ body.song-open .sh-back{display:grid}
     </div>
     <div class="capo-info" id="capoInfo"></div>
     <div class="fit-info src" id="fitInfo"></div>
+    <div class="bigview" id="bigView"></div>
     <div class="sheet"><div class="cifra" id="cifra"></div></div>
     <div class="links" id="links"></div>
     <div class="pager" id="pager"></div>
@@ -826,7 +875,7 @@ body.song-open .sh-back{display:grid}
     <div class="row"><div class="l">Toque no ritmo<small>Toque 4× ou mais no tempo da música</small></div><button class="btn" id="tapBtn">Tap</button></div>
     <div class="row"><div class="l">Compasso</div><div class="seg" id="sigSeg"><button data-v="4">4/4</button><button data-v="3">3/4</button><button data-v="6">6/8</button><button data-v="2">2/4</button></div></div>
     <div class="row"><div class="l">Subdivisão</div><div class="seg" id="subSeg"><button data-v="1">♩</button><button data-v="2">♪♪</button></div></div>
-    <div class="row snd-row"><div class="l">Som<small>Toque para ouvir</small></div><div class="seg wrap" id="sndSeg"><button data-v="soft">Suave</button><button data-v="low">Grave</button><button data-v="block">Bloco</button><button data-v="cowbell">Cowbell</button><button data-v="click">Click</button><button data-v="beep">Bip</button></div></div>
+    <div class="row snd-row"><div class="l">Som<small>Toque para ouvir</small></div><div class="seg wrap" id="sndSeg"><button data-v="soft">Suave</button><button data-v="low">Grave</button><button data-v="block">Bloco</button><button data-v="cowbell">Cowbell</button><button data-v="click">Click</button><button data-v="beep">Bip agudo</button><button data-v="beep2">Beep</button></div></div>
     <div class="row"><div class="l">Acentuar o 1º tempo<small>Desligado = todas as batidas com o mesmo som</small></div><div class="seg" id="accSeg"><button data-v="1">Sim</button><button data-v="0">Não</button></div></div>
     <div class="row"><div class="l">Volume</div><input type="range" id="metroVol" min="0" max="1" step="0.01"></div>
     <div class="close-row"><button class="btn primary" data-close>Pronto</button></div>
@@ -858,6 +907,7 @@ body.song-open .sh-back{display:grid}
     <div class="ed-head"><h3>Ajustes</h3><button class="icon-btn" data-close aria-label="Fechar">✕</button></div>
     <h4 class="sethd">Aparência</h4>
     <div class="row"><div class="l">Tema<small>Automático segue o tema do aparelho</small></div><div class="seg" id="themeSeg"><button data-v="auto">Automático</button><button data-v="light">☀ Claro</button><button data-v="dark">☾ Escuro</button></div></div>
+    <div class="row"><div class="l">Desempenho<small id="perfInfo"></small><small>Leve: sem animações e efeitos, áudio com mais folga. Ideal para computador fraco (ex.: Celeron).</small></div><div class="seg" id="perfSeg"><button data-v="auto">Automático</button><button data-v="lite">Leve</button><button data-v="normal">Normal</button></div></div>
     <div class="row"><div class="l">Usuário e conta Google<small>Trocar de usuário, sincronizar, backup</small></div><button class="btn" id="setProf">Abrir</button></div>
     <h4 class="sethd">Pads por tom</h4>
     <p class="src" style="margin-top:-4px">Escolha o timbre de pad para cada tom do pad (o tom mostrado em “Pad” na música). Vale para todas as músicas daquele tom e fica salvo no seu usuário. Se você escolher outro timbre dentro de uma música, o da música vale primeiro. ▶ ouve uma amostra.</p>
@@ -945,7 +995,26 @@ body.song-open .sh-back{display:grid}
     <div class="plitems" id="plItems"></div>
     <div class="linkrow"><input id="plQ" type="search" placeholder="Buscar música para adicionar…" autocomplete="off"></div>
     <div class="presults" id="plResults"></div>
-    <div class="ed-actions"><button class="btn danger" id="plDel">Excluir</button><span class="spacer"></span><button class="btn" id="plShare">Compartilhar (WhatsApp)</button><button class="btn primary" id="plStart">▶ Começar</button></div>
+    <div class="ed-actions"><button class="btn danger" id="plDel">Excluir</button><span class="spacer"></span><button class="btn" id="plShare">Compartilhar (WhatsApp)</button><button class="btn" id="plStartMetro" title="Abrir a playlist mostrando só o metrônomo">🥁 Só metrônomo</button><button class="btn primary" id="plStart">▶ Começar</button></div>
+  </div>
+</div>
+<div class="panel" id="viewPanel" role="dialog" aria-modal="true" aria-label="O que mostrar na tela">
+  <div class="card">
+    <h3>O que mostrar na tela</h3>
+    <p class="src" style="margin:-6px 0 12px">Vale para todas as músicas e playlists neste aparelho. Mostrar menos deixa o app mais leve.</p>
+    <div class="vw-presets" id="vwPresets">
+      <button data-p="full"><b>Completa</b><small>cifra, metrônomo e pad</small></button>
+      <button data-p="metro"><b>🥁 Só metrônomo</b><small>tela grande, batidas piscando</small></button>
+      <button data-p="cifra"><b>Só cifra</b><small>letra com acordes</small></button>
+      <button data-p="letra"><b>Só letra</b><small>sem acordes</small></button>
+      <button data-p="pad"><b>Só pad</b><small>botão grande do pad</small></button>
+      <button data-p="mp"><b>Metrônomo + pad</b><small>sem a cifra</small></button>
+    </div>
+    <h4 class="sethd" style="margin-top:16px">Personalizar</h4>
+    <div class="row"><div class="l">Texto</div><div class="seg" id="vwTxt"><button data-v="cifra">Cifra</button><button data-v="letra">Só letra</button><button data-v="off">Nenhum</button></div></div>
+    <div class="row"><label class="l" for="vwMetro">Metrônomo</label><input type="checkbox" class="vwchk" id="vwMetro"></div>
+    <div class="row"><label class="l" for="vwPad">Pad</label><input type="checkbox" class="vwchk" id="vwPad"></div>
+    <div class="close-row"><button class="btn primary" data-close>Pronto</button></div>
   </div>
 </div>
 <div class="panel" id="addPlPanel" role="dialog" aria-modal="true" aria-label="Adicionar à playlist">
@@ -1011,8 +1080,8 @@ body.song-open .sh-back{display:grid}
 <div class="toast" id="toast" role="status"></div>
 <div class="ytbox" id="ytBox"><div id="ytPlayer"></div><div class="ytbar"><span id="ytKey">Pad</span><button id="ytStop" aria-label="Parar pad">■</button></div></div>
 
-<script src="config.js?v=26"></script>
-<script src="songs.js?v=26"></script>
-<script src="app.js?v=26"></script>
+<script src="config.js?v=28"></script>
+<script src="songs.js?v=28"></script>
+<script src="app.js?v=28"></script>
 </body>
 </html>
