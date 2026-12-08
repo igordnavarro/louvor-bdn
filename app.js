@@ -546,6 +546,21 @@ $('#perfSeg').onclick=e=>{ const b=e.target.closest('button[data-v]'); if(!b) re
   if(before!==isLite() && AC) toast('Pronto. O áudio fica 100% no novo modo depois de recarregar o app.'); };
 applyPerf();
 
+/* "tocando agora": se o pad ou o metrônomo continua tocando e o botão dele não está na tela, aparece uma barrinha para parar */
+const shown = sel => { const e=document.querySelector(sel); if(!e || !e.offsetParent) return false; const r=e.getBoundingClientRect(); return r.width>0 && r.bottom>0 && r.top<innerHeight; };
+function updateNowPlaying(){ const np=$('#nowPlaying'); if(!np) return; const st=$('#stage').classList.contains('open');
+  const padHere = st ? shown('#stagePad') : (shown('#padBtn')||shown('#bvPad'));
+  const metHere = st ? shown('#stageMetro') : (shown('#metroBtn')||shown('#bvPlay'));
+  const P=pad.on && !padHere, M=metro.on && !metHere;
+  np.classList.toggle('show', P||M);
+  $('#npPad').style.display=P?'':'none'; $('#npMetro').style.display=M?'':'none';
+  if(P) $('#npPadK').textContent=padNote()||''; if(M) $('#npBpm').textContent=bpm; }
+$('#npPad').onclick=()=>{ pad.stop(); updateNowPlaying(); toast('Pad parado'); };
+$('#npMetro').onclick=()=>{ metro.stop(); if(typeof syncStageMetro==='function') syncStageMetro(); updateNowPlaying(); toast('Metrônomo parado'); };
+let npT=0; const npLater=()=>{ clearTimeout(npT); npT=setTimeout(updateNowPlaying,120); };
+window.addEventListener('scroll',npLater,{passive:true}); window.addEventListener('resize',npLater);
+document.addEventListener('click',()=>setTimeout(npLater,350),true); document.addEventListener('keyup',()=>setTimeout(npLater,350),true);
+
 /* ================= edit panel (per user) ================= */
 function keyOptions(minorFirst){
   const opts=[]; for(let i=0;i<12;i++){ opts.push([SHARP[i], keyName(i,false)]); } for(let i=0;i<12;i++){ opts.push([SHARP[i]+'m', keyName(i,true)]); }
@@ -1349,7 +1364,7 @@ function bigBeats(b){ const L=document.getElementById('bvLights'); if(!L) return
   for(let i=0;i<L.children.length;i++) L.children[i].classList.toggle('on', i===b);
   const box=L.parentElement; if(b>=0){ box.classList.toggle('acc', b===0 && !!prefs.accent); box.classList.add('hit'); clearTimeout(bvHitT); bvHitT=setTimeout(()=>box.classList.remove('hit'), Math.min(140, 30000/bpm)); } else box.classList.remove('hit','acc'); }
 function drawBeats(b){ bigBeats(b); const el=$('#beats'); if(el.children.length!==prefs.sig){ el.innerHTML=''; for(let i=0;i<prefs.sig;i++){ const d=document.createElement('i'); if(!i) d.className='first'; el.appendChild(d);} } [...el.children].forEach((d,i)=>d.classList.toggle('on',i===b)); }
-function setPlay(sel,on){ const b=$(sel); setTimeout(()=>{ if(typeof syncBig==='function') syncBig(); }); if(sel==='#padBtn') stageBtnState('#stagePad',on,'Pad'); if(sel==='#metroBtn') stageBtnState('#stageMetro',on,'Metrônomo'); b.classList.toggle('on',on); b.innerHTML = on ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.5" height="14" rx="1"/><rect x="13.5" y="5" width="4.5" height="14" rx="1"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'; b.setAttribute('aria-label', on?'Parar':'Tocar'); }
+function setPlay(sel,on){ const b=$(sel); setTimeout(()=>{ if(typeof syncBig==='function') syncBig(); updateNowPlaying(); }); if(sel==='#padBtn') stageBtnState('#stagePad',on,'Pad'); if(sel==='#metroBtn') stageBtnState('#stageMetro',on,'Metrônomo'); b.classList.toggle('on',on); b.innerHTML = on ? '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.5" height="14" rx="1"/><rect x="13.5" y="5" width="4.5" height="14" rx="1"/></svg>' : '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'; b.setAttribute('aria-label', on?'Parar':'Tocar'); }
 $('#metroBtn').onclick=()=>{ metro.toggle(); if(typeof syncStageMetro==='function') syncStageMetro(); };
 function updateBpm(save=true){ bpm=Math.max(30,Math.min(260,Math.round(bpm))); $('#bpmVal').textContent=bpm; const bb=document.getElementById('bvBpm'); if(bb) bb.textContent=bpm; $('#bpmInput').value=bpm;
   if(cur){ const orig=cur.bpm; $('#bpmSrc').textContent = orig ? (bpm===orig ? (cur.bpmSrc==='songbpm'?'Original (via songbpm.com — confira)':'Original da setlist') : `Original: ${orig}`) : 'Música sem BPM na setlist — ajuste aqui'; }
@@ -1432,7 +1447,9 @@ const ytPad={ on:false, player:null, vid:null, fadeT:0,
     else { this.player.setVolume(0); if(this.vid!==id){ this.player.loadVideoById({videoId:id,startSeconds:45}); this.vid=id; } else this.player.playVideo(); this.fadeTo(prefs.pvol*100,2500); } },
   fadeTo(target,ms,done){ clearInterval(this.fadeT); if(!this.player||!this.player.getVolume) return done&&done(); const from=this.player.getVolume(), steps=Math.max(1,Math.round(ms/80)); let i=0;
     this.fadeT=setInterval(()=>{ i++; const v=from+(target-from)*i/steps; try{ this.player.setVolume(Math.round(v)); }catch(e){} if(i>=steps){ clearInterval(this.fadeT); done&&done(); } },80); },
-  stop(){ if(!this.on) return; this.on=false; this.fadeTo(0,1500,()=>{ try{ this.player.pauseVideo(); }catch(e){} $('#ytBox').classList.remove('show'); }); },
+  stop(force){ if(!this.on && !force) return; const was=this.on; this.on=false;
+    if(!was){ try{ this.player&&this.player.pauseVideo(); }catch(e){} $('#ytBox').classList.remove('show'); return; }
+    this.fadeTo(0,1500,()=>{ if(this.on) return; try{ this.player.pauseVideo(); }catch(e){} $('#ytBox').classList.remove('show'); }); },
   retune(){ if(!this.on||!this.player) return; const p=padRoot(); if(!p) return this.stop(); const id=ytPadId(p.r); $('#ytKey').textContent='Pad '+keyName(p.r,p.minor); if(!id){ this.stop(); toast('Sem vídeo de pad para '+keyName(p.r,false)); return; } if(id===this.vid) return;
     this.fadeTo(0,1200,()=>{ if(!this.on) return; this.player.loadVideoById({videoId:id,startSeconds:45}); this.vid=id; this.fadeTo(prefs.pvol*100,2200); }); },
   volume(){ if(this.on&&this.player&&this.player.setVolume) this.player.setVolume(Math.round(prefs.pvol*100)); } };
@@ -1483,7 +1500,7 @@ function pickPadFile(r, minor, songId){ r=mod12(r); const list=padFiles.filter(f
   if(pick) return pick;
   let best=bestIn(list, r, minor);
   return best; }
-const filePad={ on:false, voice:null,
+const filePad={ on:false, voice:null, gen:0, voices:new Set(),
   /* toca em loop sem fim: trechos que se sobrepõem com crossfade suave, até apertar pausa */
   async voiceFor(r, minor){ const a=ctx(); const pick=pickPadFile(r, minor); if(!pick) throw new Error('nenhum áudio de pad salvo');
     const buf=await padBuffer(pick.f); synth.ensure();
@@ -1492,7 +1509,7 @@ const filePad={ on:false, voice:null,
     const a0=d>20?Math.min(3,d*0.05):0, a1=d>20?d-Math.min(3,d*0.05):d; // pula entrada/saída do arquivo
     const segLen=(a1-a0)/rate;                       // tempo real de cada passada
     const g=a.createGain(); g.gain.setValueAtTime(0.0001,a.currentTime); g.gain.exponentialRampToValueAtTime(1,a.currentTime+2.5); g.connect(synth.out);
-    const v={g, srcs:new Set(), timer:null, alive:true, file:pick.f};
+    const v={g, srcs:new Set(), timer:null, alive:true, file:pick.f}; this.voices.add(v);
     const play=(t, first)=>{ if(!v.alive) return; const src=a.createBufferSource(); src.buffer=buf; src.playbackRate.value=rate;
       const sg=a.createGain(); src.connect(sg); sg.connect(g);
       if(first) sg.gain.setValueAtTime(1,t); else { sg.gain.setValueAtTime(0,t); sg.gain.linearRampToValueAtTime(1,t+X); }
@@ -1500,17 +1517,23 @@ const filePad={ on:false, voice:null,
       src.start(t, a0, a1-a0); src.stop(end+0.05); v.srcs.add(src); src.onended=()=>v.srcs.delete(src);
       const nextAt=end-X; v.timer=setTimeout(()=>play(nextAt,false), Math.max(0,(nextAt-a.currentTime-1.5)*1000)); };
     play(a.currentTime+0.02, true); return v; },
-  fade(v,dur){ if(!v) return; v.alive=false; clearTimeout(v.timer); const t=AC.currentTime; v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(Math.max(v.g.gain.value,0.0001),t); v.g.gain.exponentialRampToValueAtTime(0.0001,t+dur); v.srcs.forEach(src=>{ try{ src.stop(t+dur+0.1); }catch(e){} }); },
-  async start(){ const p=padRoot(); if(!p) return; this.on=true; synth.ensure(); synth.out.gain.value=prefs.pvol; this.voice=await this.voiceFor(p.r, p.minor); },
-  stop(){ if(!this.on) return; this.fade(this.voice,2.2); this.voice=null; this.on=false; },
-  async retune(){ if(!this.on) return; const p=padRoot(); if(!p) return this.stop(); const old=this.voice; try{ this.voice=await this.voiceFor(p.r, p.minor); }catch(e){} this.fade(old,2.4); } };
+  fade(v,dur){ if(!v) return; this.voices.delete(v); v.alive=false; clearTimeout(v.timer); const t=AC.currentTime; v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(Math.max(v.g.gain.value,0.0001),t); v.g.gain.exponentialRampToValueAtTime(0.0001,t+dur); v.srcs.forEach(src=>{ try{ src.stop(t+dur+0.1); }catch(e){} }); },
+  /* gen: cada start/stop muda o número; um áudio que terminou de carregar depois de um "parar" é descartado na hora
+     (antes ele ficava tocando sem botão que o parasse) */
+  async start(){ const p=padRoot(); if(!p) return; const g=++this.gen; this.on=true; synth.ensure(); synth.out.gain.value=prefs.pvol;
+    const v=await this.voiceFor(p.r, p.minor); if(g!==this.gen || !this.on){ this.fade(v,0.3); return; } this.voice=v; },
+  stop(){ this.gen++; [...this.voices].forEach(v=>this.fade(v,2.2)); this.voice=null; this.on=false; },
+  async retune(){ if(!this.on) return; const p=padRoot(); if(!p) return this.stop(); const g=this.gen, old=this.voice; let v=null;
+    try{ v=await this.voiceFor(p.r, p.minor); }catch(e){}
+    if(g!==this.gen || !this.on){ if(v) this.fade(v,0.3); return; } if(v){ this.voice=v; this.fade(old,2.4); } } };
 
 const pad={ get on(){ return synth.on||ytPad.on||filePad.on; },
-  async start(){ if(!padRoot()) return; ctx(); audioKeepAlive(true); audioCheck(); setPlay('#padBtn',true); $('#padUnit').classList.add('pad-on');
-    if(prefs.padSrc==='files'){ try{ await filePad.start(); return; }catch(e){ filePad.on=false; toast('Pad: '+e.message+' — usando pad sintetizado'); } }
-    else if(prefs.padSrc!=='synth'){ try{ await ytPad.start(); return; }catch(e){ ytPad.on=false; $('#ytBox').classList.remove('show'); toast('Pad do YouTube indisponível ('+e.message+') — usando pad sintetizado'); } }
-    synth.start(); },
-  stop(){ synth.stop(); ytPad.stop(); filePad.stop(); setPlay('#padBtn',false); $('#padUnit').classList.remove('pad-on'); if(!metro.on) audioKeepAlive(false); },
+  gen:0,
+  async start(){ if(!padRoot()) return; const g=++this.gen; ctx(); audioKeepAlive(true); audioCheck(); setPlay('#padBtn',true); $('#padUnit').classList.add('pad-on');
+    if(prefs.padSrc==='files'){ try{ await filePad.start(); return; }catch(e){ filePad.on=false; if(g!==this.gen) return; toast('Pad: '+e.message+' — usando pad sintetizado'); } }
+    else if(prefs.padSrc!=='synth'){ try{ await ytPad.start(); if(g!==this.gen) ytPad.stop(true); return; }catch(e){ ytPad.on=false; $('#ytBox').classList.remove('show'); if(g!==this.gen) return; toast('Pad do YouTube indisponível ('+e.message+') — usando pad sintetizado'); } }
+    if(g!==this.gen) return; synth.start(); },
+  stop(){ this.gen++; synth.stop(); ytPad.stop(true); filePad.stop(); setPlay('#padBtn',false); $('#padUnit').classList.remove('pad-on'); if(!metro.on) audioKeepAlive(false); },
   retune(fast){ if(ytPad.on) ytPad.retune(); if(synth.on) synth.retune(fast); if(filePad.on) filePad.retune(); },
   restart(){ if(this.on){ synth.stop(); filePad.stop(); ytPad.on=false; try{ ytPad.player&&ytPad.player.pauseVideo(); }catch(e){} $('#ytBox').classList.remove('show'); this.start(); } },
   toggle(){ this.on?this.stop():this.start(); } };
