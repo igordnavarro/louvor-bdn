@@ -105,6 +105,7 @@ body.song-open #song{display:block}
 .btn.yt{background:#e62117;border-color:#e62117;color:#fff}
 .song-head .artist{color:var(--accent);font-weight:600;font-size:15px}
 .facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.fact.fpad{cursor:pointer}
 .verbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}
 .verbar .vl{font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-right:2px}
 .versel{flex:1;min-width:0;max-width:420px;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--accent);background:var(--surface);color:var(--text);font:inherit;font-size:15px;font-weight:600}
@@ -654,6 +655,7 @@ body.song-open .sh-back{display:grid}
   .plb-t{flex-basis:100%}.plb-auto{flex-wrap:nowrap;flex:1}.plb-auto>span{display:none}
 }
 .facts .fact{white-space:nowrap;flex:none}
+.facts .fact:nth-child(3){cursor:pointer}
 @media (max-width:700px){
   .stage-ctl .cbtn{flex:none!important;width:42px!important;min-width:42px;height:42px!important;font-size:0!important;padding:0!important;gap:0!important}
   .stage-ctl .cbtn span:not(.ic){display:none}
@@ -942,7 +944,8 @@ html.lite .hm-next{background:var(--surface)!important}
 <div class="panel" id="padPanel" role="dialog" aria-modal="true" aria-label="Ajustes do pad">
   <div class="card">
     <h3>Pad de fundo</h3>
-    <div class="row"><div class="l">Nota do pad<small>Acompanha o tom escolhido na cifra</small></div><div class="seg" id="padChoice"></div></div>
+    <div class="row col"><div class="l">Tom do pad nesta música<small>Escolha outro tom para o pad só desta música (ex.: música em D com pad em A). Fica salvo nesta música para o seu usuário e não muda quando você troca o tom da cifra.</small></div><select id="padKeySel" class="fullsel"></select></div>
+    <div class="row" id="padChoiceRow"><div class="l">Nota do pad<small>Acompanha o tom escolhido na cifra</small></div><div class="seg" id="padChoice"></div></div>
     <div class="row col"><div class="l">Timbre do pad nesta música<small>Fica salvo nesta música para o seu usuário. Para todas as músicas de um tom, use ⚙ Configurações.</small></div><select id="padTimbre" class="fullsel"></select></div>
     <div class="row padsrc-row"><div class="l">Som do pad<small class="yt-only">Vídeos do YouTube no tom da música — precisa de internet</small><small class="synth-only">Gerado no aparelho — funciona sem internet</small><small class="files-only">Pads do app + seus arquivos, tocando em loop — funciona sem internet</small></div><div class="seg wrap" id="padSrcSeg"><button data-v="files">Pads offline</button><button data-v="mine">Meu YouTube</button><button data-v="deep">YouTube · Deep</button><button data-v="shimmer">YouTube · Shimmer</button><button data-v="synth">Sintetizado</button></div></div>
     <div class="row files-only col"><div class="l">Pads offline<small id="padFileInfo"></small></div>
@@ -1115,7 +1118,7 @@ html.lite .hm-next{background:var(--surface)!important}
   <div class="card">
     <div class="ed-head"><h3>🎼 Editor de medley</h3><button class="icon-btn" data-close aria-label="Fechar">✕</button></div>
     <p class="src" style="margin:-6px 0 10px">Monte o medley juntando partes de várias músicas. Cada parte é transposta automaticamente para o tom do medley (dá pra ajustar com − / +). Salvo no usuário atual.</p>
-    <div class="fgrid"><label class="f wide">Nome do medley<input id="mdTitle" maxlength="120"></label><label class="f">Tom do medley<select id="mdKey"></select></label><label class="f">BPM<input id="mdBpm" type="number" inputmode="numeric" min="30" max="260"></label></div>
+    <div class="fgrid"><label class="f wide">Nome do medley<input id="mdTitle" maxlength="120"></label><label class="f">Tom do medley<select id="mdKey"></select></label><label class="f">BPM<input id="mdBpm" type="number" inputmode="numeric" min="30" max="260"></label><label class="f wide">Tom do pad<select id="mdPad"></select><small style="color:var(--muted);font-weight:400">Ex.: medley em D com pad em A. Também dá para trocar depois pelo “Pad” dentro da música.</small></label></div>
     <div class="mdgrid">
       <div class="mdcol"><div class="mdcol-h"><b>Partes do medley</b><span class="src" id="mdCount"></span></div><div class="mdparts" id="mdParts"></div></div>
       <div class="mdcol"><div class="mdcol-h"><b>Adicionar de outra música</b></div>
@@ -1140,8 +1143,8 @@ html.lite .hm-next{background:var(--surface)!important}
 <div class="toast" id="toast" role="status"></div>
 <div class="ytbox" id="ytBox"><div id="ytPlayer"></div><div class="ytbar"><span id="ytKey">Pad</span><button id="ytStop" aria-label="Parar pad">■</button></div></div>
 
-<script src="config.js?v=36"></script>
-<script src="songs.js?v=36"></script>
-<script src="app.js?v=36"></script>
+<script src="config.js?v=37"></script>
+<script src="songs.js?v=37"></script>
+<script src="app.js?v=37"></script>
 </body>
 </html>

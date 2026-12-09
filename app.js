@@ -176,10 +176,10 @@ function renderProfiles(){
     row.querySelector('.av').textContent=(p[0]||'?').toUpperCase(); row.querySelector('.nm').textContent=p;
     row.querySelector('.pick').onclick=()=>switchProfile(p);
     row.querySelector('.ren').onclick=()=>{ const n=(prompt('Novo nome do usuário:', p)||'').trim(); if(!n||n===p) return; if(profiles.includes(n)) return toast('Já existe um usuário com esse nome');
-      ['overrides','custom','padchoice','playlists','favs','padcfg','padsong','lib','recent'].forEach(k=>{ const v=store.get('u:'+p+':'+k,null); if(v!=null){ store.set('u:'+n+':'+k,v); store.del('u:'+p+':'+k);} });
+      ['overrides','custom','padchoice','playlists','favs','padcfg','padsong','lib','recent','padkey'].forEach(k=>{ const v=store.get('u:'+p+':'+k,null); if(v!=null){ store.set('u:'+n+':'+k,v); store.del('u:'+p+':'+k);} });
       profiles=profiles.map(x=>x===p?n:x); store.set('profiles',profiles); if(profile===p){ profile=n; store.set('profile',n);} renderProfiles(); renderProfileBtn(); };
     const d=row.querySelector('.del'); if(d) d.onclick=()=>{ if(!confirm(`Excluir o usuário "${p}" e tudo que ele salvou neste aparelho?`)) return;
-      ['overrides','custom','padchoice','playlists','favs','padcfg','padsong','lib','recent'].forEach(k=>{ store.del('u:'+p+':'+k); if(syncHook) syncHook('u:'+p+':'+k); }); profiles=profiles.filter(x=>x!==p); store.set('profiles',profiles);
+      ['overrides','custom','padchoice','playlists','favs','padcfg','padsong','lib','recent','padkey'].forEach(k=>{ store.del('u:'+p+':'+k); if(syncHook) syncHook('u:'+p+':'+k); }); profiles=profiles.filter(x=>x!==p); store.set('profiles',profiles);
       if(profile===p) switchProfile(profiles[0]); else renderProfiles(); };
     L.appendChild(row);
   });
@@ -190,7 +190,7 @@ $('#profBtn').onclick=()=>{ renderProfiles(); openPanel('#profPanel'); };
 $('#profAdd').onclick=()=>{ const n=($('#profName').value||'').trim(); if(!n) return; if(profiles.includes(n)) return toast('Esse nome já existe');
   profiles.push(n); store.set('profiles',profiles); $('#profName').value=''; switchProfile(n); };
 $('#profName').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#profAdd').click(); });
-$('#exportBtn').onclick=()=>{ const data={app:'worship-church', v:2, profile, overrides, custom, playlists, favs:[...favs], padchoice:uget('padchoice',{}), padcfg:uget('padcfg',null), padsong:uget('padsong',{}), lib:[...lib], exported:new Date().toISOString()};
+$('#exportBtn').onclick=()=>{ const data={app:'worship-church', v:2, profile, overrides, custom, playlists, favs:[...favs], padchoice:uget('padchoice',{}), padcfg:uget('padcfg',null), padsong:uget('padsong',{}), padkey:uget('padkey',{}), lib:[...lib], exported:new Date().toISOString()};
   download(`worship-church-${slug(profile)}.json`, JSON.stringify(data,null,1), 'application/json'); };
 $('#importBtn').onclick=()=>$('#importFile').click();
 $('#importFile').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
@@ -199,7 +199,7 @@ $('#importFile').onchange=async e=>{ const f=e.target.files[0]; e.target.value='
     overrides={...overrides, ...(d.overrides||{})}; const ids=new Set(custom.map(c=>c.id)); (d.custom||[]).forEach(c=>{ if(!ids.has(c.id)) custom.push(c); });
     (d.favs||[]).forEach(x=>favs.add(x)); uset('favs',[...favs]); (d.lib||[]).forEach(x=>lib.add(String(x))); saveLib();
     const pids=new Set(playlists.map(p=>p.id)); (d.playlists||[]).forEach(p=>{ if(!pids.has(p.id)) playlists.push(p); }); savePlaylists();
-    uset('overrides',overrides); uset('custom',custom); uset('padchoice',{...uget('padchoice',{}), ...(d.padchoice||{})}); if(d.padcfg) uset('padcfg',d.padcfg); if(d.padsong) uset('padsong',{...uget('padsong',{}), ...d.padsong}); rebuild(); syncLibBodies(); renderList(); toast('Dados importados ✔');
+    uset('overrides',overrides); uset('custom',custom); uset('padchoice',{...uget('padchoice',{}), ...(d.padchoice||{})}); if(d.padcfg) uset('padcfg',d.padcfg); if(d.padsong) uset('padsong',{...uget('padsong',{}), ...d.padsong}); if(d.padkey) uset('padkey',{...uget('padkey',{}), ...d.padkey}); rebuild(); syncLibBodies(); renderList(); toast('Dados importados ✔');
   }catch(err){ toast('Arquivo inválido'); } };
 
 /* ================= library ================= */
@@ -357,7 +357,7 @@ $('#capoUp').onclick=()=>setCapo(capoOf(cur)+1);
 function setSemi(v){ semi=normSemi(v); if(plCtx){ plCtx.pl.items[plCtx.idx].semi=semi; savePlaylists(); } else setOv(cur.id,{semi: semi||undefined}); buildKeySelect(); renderSong(); updatePadLabel(); if(pad.on) pad.retune(); }
 $('#resetBtn').onclick = () => { if(!overrides[cur.id]) return toast('Já está no original');
   if(!confirm('Voltar tom, capo, BPM, pad, observação, letra e anotações para o original?')) return;
-  delete overrides[cur.id]; saveOverrides(); rebuild(); const pc=uget('padchoice',{}); delete pc[cur.id]; uset('padchoice',pc); openSong(cur.id,false); toast('Original restaurado'); };
+  delete overrides[cur.id]; saveOverrides(); rebuild(); const pc=uget('padchoice',{}); delete pc[cur.id]; uset('padchoice',pc); const pk=uget('padkey',{}); delete pk[cur.id]; uset('padkey',pk); openSong(cur.id,false); toast('Original restaurado'); };
 $('#fontDown').onclick = () => prefs.layout==='fit' ? fitAdj(-1) : setFont(prefs.font-1);
 $('#fontUp').onclick = () => prefs.layout==='fit' ? fitAdj(1) : setFont(prefs.font+1);
 function fitAdj(d){ prefs.fitAdj=Math.max(-12,Math.min(30,prefs.fitAdj+d)); savePrefs(); applySongLayout(); if(prefs.fitAdj>0) toast('Letra maior que o encaixe — pode ficar uma parte fora da tela ('+(prefs.fitAdj>0?'+':'')+prefs.fitAdj+')'); }
@@ -448,10 +448,10 @@ function renderSong(){
   const facts=[['Tom', k? keyName(k.r,k.minor) : '—']];
   if(semi) facts.push(['Original', keyName(parseKey(s.key).r, parseKey(s.key).minor)]);
   facts.push(['BPM', bpm + (bpmOf(s)? '' : '*')]);
-  facts.push(['Pad', padNote()||'—']);
+  facts.push(['Pad', (padNote()||'—')+(padFixed(s)?' 📌':'')]);
   if(capo) facts.push(['Capo', capo+'ª casa']);
   renderVersions(s); renderDlBar();
-  $('#facts').innerHTML = facts.map(([a,b])=>`<div class="fact"><span>${a}</span><b>${esc(b)}</b></div>`).join('') + (overrides[s.id]?'<div class="fact mine">✎ personalizado por '+esc(profile)+'</div>':'');
+  $('#facts').innerHTML = facts.map(([a,b])=>`<div class="fact${a==='Pad'?' fpad':''}" ${a==='Pad'?'title="Trocar o tom do pad desta música"':''}><span>${a}</span><b>${esc(b)}</b></div>`).join('') + (overrides[s.id]?'<div class="fact mine">✎ personalizado por '+esc(profile)+'</div>':'');
   const note=noteOf(s);
   $('#sNote').innerHTML = note ? `<div class="notebox">${esc(note)}</div>` : '';
   $('#capoVal').textContent=capo; $('#capoDown').disabled=capo<=0;
@@ -599,7 +599,8 @@ function openEditor(s){
 }
 let editing=null;
 function curKeyFor(s){ const pk=parseKey(s.key); const o=ov(s); return pk?{r:pk.r+(s===cur?semi:(o.semi||0)), minor:pk.minor}:null; }
-function padRootFor(s){ const o=ov(s), sm = s===cur?semi:(o.semi||0);
+function padFixed(s){ const v=s && uget('padkey',{})[s.id]; const k=v&&parseKey(v); return k?{r:k.r,minor:k.minor}:null; }
+function padRootFor(s){ const fx=padFixed(s); if(fx) return fx; const o=ov(s), sm = s===cur?semi:(o.semi||0);
   if(o.pad){ const p=parseKey(o.pad); return p?{r:p.r+sm,minor:p.minor}:null; }
   const list=[s.pad,...(s.padAlt||[])].filter(Boolean); const ch=(uget('padchoice',{})[s.id])||0; const b=parseKey(list[ch]||list[0]||s.key); return b?{r:b.r+sm,minor:b.minor}:null; }
 $('#edSave').onclick=()=>{
@@ -1144,19 +1145,20 @@ function writtenKeyOf(s){ const pk=parseKey(s.key); if(!pk) return null; return 
 function autoSemi(s, mk){ const wk=writtenKeyOf(s); if(!wk||!mk) return 0; return normSemi(tonalId(mk)-tonalId(wk)); }
 let MD=null; // medley being edited
 function openMedley(existing, base, also){
-  if(existing && existing.medley){ MD=JSON.parse(JSON.stringify(existing.medley)); MD.id=existing.id; MD.title=existing.title; MD.bpm=existing.bpm; }
+  if(existing && existing.medley){ MD=JSON.parse(JSON.stringify(existing.medley)); MD.pad=existing.medley.pad||existing.pad||''; MD.id=existing.id; MD.title=existing.title; MD.bpm=existing.bpm; }
   else {
     const k = base ? (base===cur? curKey() : effKey(base)) : null;
     MD={ id:null, title:'Medley: '+(base?base.title:'')+(also?' + '+also.title:''), key:k?SHARP[mod12(k.r)]+(k.minor?'m':''):'C', bpm: base? (base===cur?bpm:bpmOf(base)) : null, parts:[] };
     const addAll = s => splitSections(s.body).forEach(sec=>{ if(!sec.text.trim()) return; MD.parts.push({songId:s.id, from:sec.name, label:guessLabel(sec.name), reps:repsOf(sec.rep), text:sec.text, semi:autoSemi(s,parseKey(MD.key)), auto:true}); });
     if(base) addAll(base); if(also) addAll(also);
   }
-  $('#mdTitle').value=MD.title; fillSelect($('#mdKey'), keyOptions(), MD.key); $('#mdBpm').value=MD.bpm||'';
+  $('#mdTitle').value=MD.title; fillSelect($('#mdKey'), keyOptions(), MD.key); $('#mdBpm').value=MD.bpm||''; fillSelect($('#mdPad'), keyOptions(), MD.pad||'', 'Igual ao tom do medley');
   $('#mdQ').value=''; $('#mdSrc').innerHTML=''; mdSrcSong=null;
   renderMdParts(); renderMdSearch(); openPanel('#medleyPanel');
 }
 function repsOf(rep){ const m=/(\d+)\s*[xX]|(\d+)\s*vez/i.exec(rep||''); return m? +(m[1]||m[2]) : 1; }
 $('#mdTitle').oninput=e=>{ MD.title=e.target.value; };
+$('#mdPad').onchange=e=>{ MD.pad=e.target.value; };
 $('#mdBpm').oninput=e=>{ MD.bpm=parseInt(e.target.value,10)||null; };
 $('#mdKey').onchange=e=>{ MD.key=e.target.value; MD.parts.forEach(p=>{ if(p.auto){ const s=SONGS.find(x=>x.id===p.songId); if(s) p.semi=autoSemi(s,parseKey(MD.key)); } }); renderMdParts(); };
 function partHTML(p){ const mk=parseKey(MD.key); return renderCifra(p.text, p.semi||0, mk?useFlats(mk.r,mk.minor):false); }
@@ -1234,8 +1236,8 @@ $('#mdSave').onclick=()=>{
   if(!MD.parts.length) return toast('Adicione pelo menos uma parte');
   const title=($('#mdTitle').value||'').trim()||'Medley';
   const titles=[...new Set(MD.parts.map(p=>{ const s=SONGS.find(x=>x.id===p.songId); return s?s.title:''; }).filter(Boolean))];
-  const song={ id: MD.id || 'u'+Date.now().toString(36), custom:true, title, artist:'Medley · '+titles.join(' + '), key:MD.key, pad:'', padAlt:[], bpm:MD.bpm||null, capo:0,
-    note:'', youtube:'', body:medleyBody(), medley:{key:MD.key, parts:MD.parts} };
+  const song={ id: MD.id || 'u'+Date.now().toString(36), custom:true, title, artist:'Medley · '+titles.join(' + '), key:MD.key, pad:MD.pad||'', padAlt:[], bpm:MD.bpm||null, capo:0,
+    note:'', youtube:'', body:medleyBody(), medley:{key:MD.key, pad:MD.pad||'', parts:MD.parts} };
   if(MD.id) custom=custom.map(c=>c.id===song.id?song:c); else custom.push(song);
   delete overrides[song.id]; saveOverrides();
   if(!uset('custom',custom)) return toast('Sem espaço no aparelho');
@@ -1383,7 +1385,7 @@ $('#metroVol').value=prefs.mvol; $('#metroVol').oninput=e=>{ prefs.mvol=+e.targe
 
 /* pad */
 function padList(s){ const l=[s.pad,...(s.padAlt||[])].filter(Boolean); if(!l.length && s.key) l.push(s.key); return l; }
-function padRoot(){ if(!cur) return null; const o=ov(cur);
+function padRoot(){ if(!cur) return null; const fx=padFixed(cur); if(fx) return fx; const o=ov(cur);
   if(o.pad){ const p=parseKey(o.pad); return p?{r:p.r+semi,minor:p.minor}:null; }
   const l=padList(cur), ch=uget('padchoice',{})[cur.id]||0; const b=parseKey(l[ch]||l[0]); return b?{r:b.r+semi,minor:b.minor}:null; }
 function padNote(){ const p=padRoot(); return p?keyName(p.r,p.minor):''; }
@@ -1391,7 +1393,13 @@ function updatePadLabel(){ $('#padVal').textContent=padNote()||'—'; $('#padBtn
   const pc=$('#padChoice'), o=ov(cur); let l=padList(cur); if(o.pad) l=[o.pad];
   const ch=o.pad?0:(uget('padchoice',{})[cur.id]||0);
   pc.innerHTML=l.map((p,i)=>{ const k=parseKey(p); return `<button data-v="${i}" aria-pressed="${i===ch}">${k?keyName(k.r+semi,k.minor):p}</button>`; }).join('')||'<span class="src">—</span>';
-  pc.onclick=e=>{ const b=e.target.closest('button'); if(!b||o.pad) return; const m=uget('padchoice',{}); m[cur.id]=+b.dataset.v; uset('padchoice',m); updatePadLabel(); renderSong(); if(pad.on) pad.retune(); }; }
+  pc.onclick=e=>{ const b=e.target.closest('button'); if(!b||o.pad) return; const m=uget('padchoice',{}); m[cur.id]=+b.dataset.v; uset('padchoice',m); updatePadLabel(); renderSong(); if(pad.on) pad.retune(); };
+  const fx=uget('padkey',{})[cur.id]||''; $('#padChoiceRow').style.display=fx?'none':'';
+  const ks=$('#padKeySel'); if(ks){ const names=[0,1,2,3,4,5,6,7,8,9,10,11];
+    ks.innerHTML='<option value="">Automático — segue o tom da música'+(padNote()&&!fx?' ('+padNote()+')':'')+'</option><optgroup label="Maiores">'+names.map(r=>`<option value="${keyName(r,false)}">Pad em ${keyName(r,false)}</option>`).join('')+'</optgroup><optgroup label="Menores">'+names.map(r=>`<option value="${keyName(r,true)}">Pad em ${keyName(r,true)}</option>`).join('')+'</optgroup>';
+    ks.value=fx; } }
+$('#padKeySel').onchange=e=>{ if(!cur) return; const m=uget('padkey',{}); if(e.target.value) m[cur.id]=e.target.value; else delete m[cur.id]; uset('padkey',m);
+  updatePadLabel(); renderSong(); if(pad.on) pad.retune(); toast(e.target.value?`Pad desta música: ${e.target.value} (salvo para ${profile})`:'Pad volta a seguir o tom da música'); };
 function makeReverb(a,secs=4.5){ const len=a.sampleRate*secs, buf=a.createBuffer(2,len,a.sampleRate); for(let c=0;c<2;c++){ const d=buf.getChannelData(c); for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6); } const cv=a.createConvolver(); cv.buffer=buf; return cv; }
 const synth={ on:false, voices:null, out:null,
   ensure(){ const a=ctx(); if(!this.out){ this.out=a.createGain(); this.out.gain.value=prefs.pvol; const rev=makeReverb(a), wet=a.createGain(), dry=a.createGain(); wet.gain.value=.55; dry.gain.value=.6;
@@ -1646,6 +1654,7 @@ function closePanels(){ $$('.panel.open').forEach(p=>p.classList.remove('open'))
 $$('.panel').forEach(p=>p.addEventListener('click',e=>{ if(e.target===p || e.target.closest('[data-close]')) closePanels(); }));
 $('#metroMore').onclick=()=>{ updateBpm(false); $('#metroPrefsHome').appendChild($('#metroPrefs')); openPanel('#metroPanel'); };
 $('#padMore').onclick=()=>openPanel('#padPanel');
+$('#facts').addEventListener('click',e=>{ const f=e.target.closest('.fact'); if(f && f.classList.contains('fpad')){ updatePadLabel(); openPanel('#padPanel'); } });
 /* barra de espaço = liga/desliga o metrônomo (computador), em qualquer tela — menos quando está digitando */
 const typing = el => !!el && (el.isContentEditable || /^(textarea)$/i.test(el.tagName) || (/^input$/i.test(el.tagName) && !/^(checkbox|radio|button|range|submit)$/i.test(el.type)));
 function spaceKey(e){ return (e.code==='Space' || e.key===' ') && !e.ctrlKey && !e.metaKey && !e.altKey; }
@@ -1677,7 +1686,7 @@ const GSYNC_FILE='worship-church-sync.json';
 const GDRIVE_SCOPE='https://www.googleapis.com/auth/drive.appdata';
 const GS_NOSCOPE='Falta a permissão do Google Drive. Toque em "Sincronizar agora" e, na tela do Google, MARQUE a caixa do Google Drive ("ver, criar e excluir os próprios dados de configuração").';
 const gcfg = () => (store.get('gClientId','') || (window.WC_CONFIG && window.WC_CONFIG.googleClientId) || '').trim();
-const isSyncKey = k => k==='profiles' || k==='myYtPads' || /^u:.+:(overrides|custom|playlists|favs|padchoice|padcfg|padsong|lib|recent)$/.test(k);
+const isSyncKey = k => k==='profiles' || k==='myYtPads' || /^u:.+:(overrides|custom|playlists|favs|padchoice|padcfg|padsong|lib|recent|padkey)$/.test(k);
 const GS = { token:null, exp:0, busy:false, timer:0, applying:false, client:null, fileId:null,
   meta: store.get('gsync', {}) };            // {email, name, ts:{key:ms}, last:ms, merged:bool}
 GS.meta.ts = GS.meta.ts || {};
